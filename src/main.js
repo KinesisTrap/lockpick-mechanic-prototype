@@ -25,7 +25,11 @@ let modifierSelection = null;
 const app = document.getElementById('app');
 
 function difficultyLabel(d) {
-  return { easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный' }[d] ?? d;
+  return { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[d] ?? d;
+}
+
+function pinCountLabel(count) {
+  return count === 1 ? '1 pin' : `${count} pins`;
 }
 
 function render() {
@@ -44,42 +48,42 @@ function render() {
 function renderSetup() {
   const lockOptions = PRESET_LOCKS.map(
     (l) =>
-      `<option value="${l.id}">${l.name} — ${difficultyLabel(l.difficulty)}, ${DIFFICULTY_PINS[l.difficulty]} пина</option>`,
+      `<option value="${l.id}">${l.name} — ${difficultyLabel(l.difficulty)}, ${pinCountLabel(DIFFICULTY_PINS[l.difficulty])}</option>`,
   ).join('');
 
   return `
     <div class="layout setup">
       <header class="header">
         <p class="eyebrow">Playtest Prototype</p>
-        <h1>Взлом замка</h1>
-        <p class="subtitle">Настольная механика с цветными кубиками пинов и модификаторами навыка</p>
+        <h1>Lockpicking</h1>
+        <p class="subtitle">Tabletop mechanic with colored pin dice and skill modifiers</p>
       </header>
 
       <section class="panel setup-panel">
-        <h2>Настройка сессии</h2>
+        <h2>Session setup</h2>
 
         <label class="field">
-          <span>Замок из книги приключений</span>
+          <span>Lock from adventure book</span>
           <select id="lock-select">${lockOptions}</select>
         </label>
 
         <label class="field">
-          <span>Навык взлома</span>
+          <span>Lockpicking skill</span>
           <select id="skill-select">
-            <option value="0">0 — без модификаторов</option>
-            <option value="1">1 — 1 кубик модификатора</option>
-            <option value="2" selected>2 — 2 кубика модификатора</option>
-            <option value="3">3 — 3 кубика модификатора</option>
+            <option value="0">0 — no modifier dice</option>
+            <option value="1">1 — 1 modifier die</option>
+            <option value="2" selected>2 — 2 modifier dice</option>
+            <option value="3">3 — 3 modifier dice</option>
           </select>
         </label>
 
         <div id="lock-preview" class="lock-preview"></div>
 
-        <button id="start-btn" class="btn btn--primary btn--large">Начать взлом</button>
+        <button id="start-btn" class="btn btn--primary btn--large">Start lockpicking</button>
       </section>
 
       <footer class="footer-note">
-        Последствия неуспеха не отслеживаются — только счётчик неудачных попыток для плейтеста.
+        Failure consequences are not tracked — only a failed-attempt counter for playtesting.
       </footer>
     </div>
   `;
@@ -93,9 +97,9 @@ function renderLockPreview(lockId) {
 
   return `
     <div class="preview-card">
-      <div class="preview-row"><span class="muted">Сложность</span><strong>${difficultyLabel(lock.difficulty)}</strong></div>
-      <div class="preview-row"><span class="muted">Комбинация</span><div class="pin-tags">${pins}</div></div>
-      <div class="preview-row"><span class="muted">Порог шума</span><strong>${lock.noiseThreshold} — ${formatNoiseThreshold(lock.noiseThreshold)}</strong></div>
+      <div class="preview-row"><span class="muted">Difficulty</span><strong>${difficultyLabel(lock.difficulty)}</strong></div>
+      <div class="preview-row"><span class="muted">Combination</span><div class="pin-tags">${pins}</div></div>
+      <div class="preview-row"><span class="muted">Noise threshold</span><strong>${lock.noiseThreshold} — ${formatNoiseThreshold(lock.noiseThreshold)}</strong></div>
     </div>
   `;
 }
@@ -114,13 +118,13 @@ function renderGame() {
         <div class="pin-card ${matched ? 'pin-card--fixed' : ''} pin-card--${pin.color}">
           <div class="pin-card__color">${PIN_LABELS[pin.color]}</div>
           <div class="pin-card__target">
-            <span class="label">Цель</span>
+            <span class="label">Target</span>
             <span class="value">${pin.target}</span>
           </div>
           <div class="pin-card__status">
             ${
               matched
-                ? '<span class="badge badge--ok">Зафиксирован</span>'
+                ? '<span class="badge badge--ok">Fixed</span>'
                 : showCurrent
                   ? `<span class="badge badge--roll">${current}</span>`
                   : '<span class="badge badge--pending">—</span>'
@@ -133,9 +137,9 @@ function renderGame() {
 
   const statusBanner =
     status === 'success'
-      ? '<div class="banner banner--success">Замок вскрыт!</div>'
+      ? '<div class="banner banner--success">Lock opened!</div>'
       : phase === 'failed'
-        ? `<div class="banner banner--warn">Попытка неудачна — ${formatNoiseThreshold(preset.noiseThreshold)}</div>`
+        ? `<div class="banner banner--warn">Attempt failed — ${formatNoiseThreshold(preset.noiseThreshold)}</div>`
         : '';
 
   const actionButtons = renderActionButtons();
@@ -145,31 +149,31 @@ function renderGame() {
       <header class="game-header">
         <div>
           <p class="eyebrow">${preset.name}</p>
-          <h1>Взлом</h1>
+          <h1>Lockpicking</h1>
         </div>
         <div class="stats">
           <div class="stat">
-            <span class="stat__label">Попытка</span>
+            <span class="stat__label">Attempt</span>
             <span class="stat__value">${attempt}</span>
           </div>
           <div class="stat stat--warn">
-            <span class="stat__label">Шум</span>
+            <span class="stat__label">Noise</span>
             <span class="stat__value">${noise}</span>
           </div>
           <div class="stat">
-            <span class="stat__label">Неудач</span>
+            <span class="stat__label">Fails</span>
             <span class="stat__value">${failedAttempts}</span>
           </div>
           <div class="stat">
-            <span class="stat__label">Порог</span>
+            <span class="stat__label">Threshold</span>
             <span class="stat__value">${preset.noiseThreshold}</span>
           </div>
           <div class="stat">
-            <span class="stat__label">Навык</span>
+            <span class="stat__label">Skill</span>
             <span class="stat__value">${skillLevel}</span>
           </div>
           <div class="stat">
-            <span class="stat__label">Модиф.</span>
+            <span class="stat__label">Mods</span>
             <span class="stat__value">${modifierCount}</span>
           </div>
         </div>
@@ -181,14 +185,14 @@ function renderGame() {
 
       <section class="dice-zone panel">
         <div class="dice-zone__header">
-          <h2>Кубики замка</h2>
-          <span class="muted">Незафиксированные пины</span>
+          <h2>Lock dice</h2>
+          <span class="muted">Unresolved pins</span>
         </div>
         <div id="lock-dice" class="dice-row"></div>
 
         <div class="dice-zone__header">
-          <h2>Модификаторы</h2>
-          <span class="muted">Личный ресурс персонажа</span>
+          <h2>Modifiers</h2>
+          <span class="muted">Character resource</span>
         </div>
         <div id="modifier-dice" class="dice-row"></div>
       </section>
@@ -198,7 +202,7 @@ function renderGame() {
       <section class="actions">${actionButtons}</section>
 
       <section class="panel log-panel">
-        <h2>Журнал</h2>
+        <h2>Log</h2>
         <ul id="log-list" class="log-list">
           ${state.log
             .slice()
@@ -208,7 +212,7 @@ function renderGame() {
         </ul>
       </section>
 
-      <button id="reset-btn" class="btn btn--ghost">Новая сессия</button>
+      <button id="reset-btn" class="btn btn--ghost">New session</button>
     </div>
   `;
 }
@@ -217,26 +221,26 @@ function renderActionButtons() {
   const { phase, status } = state;
 
   if (status === 'success') {
-    return `<button id="reset-btn-inline" class="btn btn--primary">Новая сессия</button>`;
+    return `<button id="reset-btn-inline" class="btn btn--primary">New session</button>`;
   }
 
   if (phase === 'ready') {
     return `<button id="roll-btn" class="btn btn--primary btn--large" ${rolling ? 'disabled' : ''}>
-      Бросить кубики
+      Roll dice
     </button>`;
   }
 
   if (phase === 'modifiers') {
     return `
-      <button id="skip-modifiers-btn" class="btn btn--secondary">Пропустить оставшиеся эффекты</button>
-      <button id="resolve-btn" class="btn btn--primary">Завершить попытку</button>
+      <button id="skip-modifiers-btn" class="btn btn--secondary">Skip remaining effects</button>
+      <button id="resolve-btn" class="btn btn--primary">Finish attempt</button>
     `;
   }
 
   if (phase === 'failed') {
     return `
-      <button id="continue-btn" class="btn btn--primary btn--large">Продолжить взлом</button>
-      <button id="abort-btn" class="btn btn--ghost">Прекратить</button>
+      <button id="continue-btn" class="btn btn--primary btn--large">Continue lockpicking</button>
+      <button id="abort-btn" class="btn btn--ghost">Stop</button>
     `;
   }
 
@@ -251,7 +255,7 @@ function updateDiceAreas() {
   if (state.lockDice.length > 0) {
     renderStaticDice(lockContainer, state.lockDice);
   } else {
-    lockContainer.innerHTML = '<p class="muted dice-placeholder">Ожидание броска…</p>';
+    lockContainer.innerHTML = '<p class="muted dice-placeholder">Waiting for roll…</p>';
   }
 
   if (state.modifierDice.length > 0) {
@@ -286,8 +290,8 @@ function updateModifierPanel() {
 
   if (available.length === 0) {
     panel.innerHTML = `
-      <h2>Эффекты модификаторов</h2>
-      <p class="muted">Все эффекты использованы или отсутствуют.</p>
+      <h2>Modifier effects</h2>
+      <p class="muted">All effects used or none available.</p>
     `;
     return;
   }
@@ -313,8 +317,8 @@ function updateModifierPanel() {
     .join('');
 
   panel.innerHTML = `
-    <h2>Применить эффекты</h2>
-    <p class="muted">Каждый модификатор — один раз за попытку. После эффектов проверяются совпадения.</p>
+    <h2>Apply effects</h2>
+    <p class="muted">Each modifier once per attempt. Matches are checked after effects.</p>
     <div class="mod-grid">${cards}</div>
   `;
 
@@ -330,7 +334,7 @@ function updateModifierPanel() {
         if (isLockOpen(state)) {
           state.status = 'success';
           state.phase = 'done';
-          state.log.push({ type: 'success', text: 'Замок вскрыт!' });
+          state.log.push({ type: 'success', text: 'Lock opened!' });
         }
         render();
         return;
@@ -362,11 +366,11 @@ function renderModifierAction(selection) {
   `;
 
   const titles = {
-    adjust1: '±1 к одному кубику',
-    rerollAll: 'Перебросить все незафиксированные',
-    adjust2: '±1 к двум кубикам',
-    fix: 'Зафиксировать пин',
-    fixAdjust: 'Зафиксировать пин + ±1 другому',
+    adjust1: '±1 to one lock die',
+    rerollAll: 'Re-roll all unresolved dice',
+    adjust2: '±1 to two lock dice',
+    fix: 'Fix a pin',
+    fixAdjust: 'Fix a pin + ±1 to another',
   };
 
   let body = '';
@@ -379,8 +383,8 @@ function renderModifierAction(selection) {
   } else if (effect === 'rerollAll') {
     const list = unfixed.map((p) => `${PIN_LABELS[p.color]} (${p.currentValue ?? '?'})`).join(', ');
     body = `
-      <p class="muted">Будут переброшены: ${list}</p>
-      <button id="confirm-reroll-all" class="btn btn--primary">Перебросить все</button>
+      <p class="muted">Will re-roll: ${list}</p>
+      <button id="confirm-reroll-all" class="btn btn--primary">Re-roll all</button>
     `;
   } else if (effect === 'adjust2') {
     const selected = pendingAdjustments ?? [];
@@ -389,24 +393,24 @@ function renderModifierAction(selection) {
       .join('');
 
     body = `
-      <p class="muted">Выберите 1–2 пина, затем ±1 для каждого</p>
+      <p class="muted">Select 1–2 pins, then ±1 for each</p>
       <div class="chip-row" id="adjust2-pins">${pinButtons()}</div>
       <div class="chip-row hidden" id="adjust2-delta">${deltaButtons()}</div>
       <div id="adjust2-selected" class="selected-chips">${selectedHtml}</div>
-      ${selected.length > 0 ? '<button id="confirm-adjust2" class="btn btn--primary">Применить</button>' : ''}
+      ${selected.length > 0 ? '<button id="confirm-adjust2" class="btn btn--primary">Apply</button>' : ''}
     `;
   } else if (effect === 'fix') {
     body = `<div class="chip-row">${pinButtons()}</div>`;
   } else if (effect === 'fixAdjust') {
     if (step === 'adjust') {
       body = `
-        <p class="muted">${PIN_LABELS[fixColor]} будет зафиксирован. Выберите другой пин:</p>
+        <p class="muted">${PIN_LABELS[fixColor]} will be fixed. Select another pin:</p>
         <div class="chip-row" id="fix-adjust-pins">${pinButtons()}</div>
         <div class="chip-row hidden" id="fix-adjust-delta">${deltaButtons()}</div>
       `;
     } else {
       body = `
-        <p class="muted">Шаг 1 — выберите пин для фиксации:</p>
+        <p class="muted">Step 1 — select a pin to fix:</p>
         <div class="chip-row" id="fix-adjust-fix">${pinButtons()}</div>
       `;
     }
@@ -414,8 +418,8 @@ function renderModifierAction(selection) {
 
   return `
     <div class="modifier-action">
-      <button id="cancel-mod" class="btn btn--ghost btn--sm">← Назад</button>
-      <h2>${titles[effect]} <span class="muted">(кубик ${mod.value})</span></h2>
+      <button id="cancel-mod" class="btn btn--ghost btn--sm">← Back</button>
+      <h2>${titles[effect]} <span class="muted">(die ${mod.value})</span></h2>
       ${body}
     </div>
   `;
@@ -584,7 +588,7 @@ function handlePostModifier() {
   if (isLockOpen(state)) {
     state.status = 'success';
     state.phase = 'done';
-    state.log.push({ type: 'success', text: 'Замок вскрыт!' });
+    state.log.push({ type: 'success', text: 'Lock opened!' });
   }
   modifierSelection = null;
   render();
@@ -637,9 +641,6 @@ async function handleRoll() {
   rolling = true;
 
   performRoll(state);
-
-  const lockContainer = document.getElementById('lock-dice');
-  const modContainer = document.getElementById('modifier-dice');
 
   render();
   const lockEl = document.getElementById('lock-dice');

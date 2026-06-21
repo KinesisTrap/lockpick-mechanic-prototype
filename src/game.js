@@ -1,11 +1,11 @@
 export const PIN_COLORS = ['blue', 'green', 'yellow', 'red', 'white'];
 
 export const PIN_LABELS = {
-  blue: 'Синий',
-  green: 'Зелёный',
-  yellow: 'Жёлтый',
-  red: 'Красный',
-  white: 'Белый',
+  blue: 'Blue',
+  green: 'Green',
+  yellow: 'Yellow',
+  red: 'Red',
+  white: 'White',
 };
 
 export const DIFFICULTY_PINS = {
@@ -22,39 +22,39 @@ export const SKILL_MODIFIERS = {
 };
 
 export const MODIFIER_EFFECTS = {
-  1: { id: 'none', label: 'Нет эффекта', short: '—' },
-  2: { id: 'adjust1', label: '±1 к одному кубику', short: '±1' },
-  3: { id: 'rerollAll', label: 'Перебросить все незафиксированные', short: '↻ все' },
-  4: { id: 'adjust2', label: '±1 к двум кубикам', short: '±1×2' },
-  5: { id: 'fix', label: 'Зафиксировать 1 пин', short: '✓' },
-  6: { id: 'fixAdjust', label: 'Зафиксировать пин + ±1 другому', short: '✓ ±1' },
+  1: { id: 'none', label: 'No effect', short: '—' },
+  2: { id: 'adjust1', label: '±1 to one lock die', short: '±1' },
+  3: { id: 'rerollAll', label: 'Re-roll all unresolved dice', short: '↻ all' },
+  4: { id: 'adjust2', label: '±1 to two lock dice', short: '±1×2' },
+  5: { id: 'fix', label: 'Fix 1 pin', short: '✓' },
+  6: { id: 'fixAdjust', label: 'Fix 1 pin + ±1 to another', short: '✓ ±1' },
 };
 
 export const PRESET_LOCKS = [
   {
     id: 17,
-    name: 'Замок #17',
+    name: 'Lock #17',
     difficulty: 'easy',
     targets: { blue: 3, green: 5, yellow: 2 },
     noiseThreshold: 2,
   },
   {
     id: 4,
-    name: 'Замок #4',
+    name: 'Lock #4',
     difficulty: 'medium',
     targets: { blue: 6, green: 2, yellow: 4, red: 1 },
     noiseThreshold: 2,
   },
   {
     id: 31,
-    name: 'Сейф #31',
+    name: 'Safe #31',
     difficulty: 'hard',
     targets: { blue: 4, green: 1, yellow: 6, red: 3, white: 5 },
     noiseThreshold: 1,
   },
   {
     id: 9,
-    name: 'Сундук #9',
+    name: 'Chest #9',
     difficulty: 'easy',
     targets: { blue: 1, green: 4, yellow: 6 },
     noiseThreshold: 3,
@@ -62,8 +62,8 @@ export const PRESET_LOCKS = [
 ];
 
 export function formatNoiseThreshold(threshold) {
-  if (threshold === 1) return 'Шум +1 за каждую неудачу';
-  return `Шум +1 каждые ${threshold} неудачи`;
+  if (threshold === 1) return 'Noise +1 per failed attempt';
+  return `Noise +1 every ${threshold} failed attempts`;
 }
 
 export function computeNoise(failedAttempts, noiseThreshold) {
@@ -136,7 +136,7 @@ function applyAdjust(state, color, delta) {
   const die = state.lockDice.find((d) => d.color === color);
   const pin = state.pins.find((p) => p.color === color);
   if (!die || !pin || pin.fixed || (delta !== 1 && delta !== -1)) {
-    return { ok: false, message: 'Выберите незафиксированный пин и направление ±1' };
+    return { ok: false, message: 'Select an unresolved pin and a ±1 direction' };
   }
   die.value = Math.max(1, Math.min(6, die.value + delta));
   pin.currentValue = die.value;
@@ -149,13 +149,13 @@ function applyAdjust(state, color, delta) {
 function applyFix(state, color) {
   const pin = state.pins.find((p) => p.color === color);
   if (!pin || pin.fixed) {
-    return { ok: false, message: 'Выберите незафиксированный пин' };
+    return { ok: false, message: 'Select an unresolved pin' };
   }
   pin.fixed = true;
   pin.currentValue = pin.target;
   const die = state.lockDice.find((d) => d.color === color);
   if (die) die.value = pin.target;
-  return { ok: true, text: `${PIN_LABELS[color]} зафиксирован (${pin.target})` };
+  return { ok: true, text: `${PIN_LABELS[color]} fixed (${pin.target})` };
 }
 
 function pushLog(state, entry) {
@@ -165,17 +165,17 @@ function pushLog(state, entry) {
 export function applyModifierEffect(state, modifierIndex, payload = {}) {
   const mod = state.modifierDice[modifierIndex];
   if (!mod || state.usedModifiers.has(modifierIndex)) {
-    return { ok: false, message: 'Модификатор уже использован' };
+    return { ok: false, message: 'Modifier already used' };
   }
 
   const effect = MODIFIER_EFFECTS[mod.value];
-  if (!effect) return { ok: false, message: 'Неизвестный эффект' };
+  if (!effect) return { ok: false, message: 'Unknown effect' };
 
   let message = '';
 
   switch (effect.id) {
     case 'none':
-      message = 'Отмычка соскальзывает — без эффекта';
+      message = 'Pick slips — no effect';
       break;
 
     case 'adjust1': {
@@ -188,7 +188,7 @@ export function applyModifierEffect(state, modifierIndex, payload = {}) {
     case 'rerollAll': {
       const unfixed = getUnfixedPins(state);
       if (unfixed.length === 0) {
-        return { ok: false, message: 'Нет незафиксированных пинов' };
+        return { ok: false, message: 'No unresolved pins' };
       }
       const results = [];
       for (const pin of unfixed) {
@@ -197,18 +197,18 @@ export function applyModifierEffect(state, modifierIndex, payload = {}) {
         pin.currentValue = die.value;
         results.push(`${PIN_LABELS[pin.color]} → ${die.value}`);
       }
-      message = `Переброс всех: ${results.join(', ')}`;
+      message = `Re-roll all: ${results.join(', ')}`;
       break;
     }
 
     case 'adjust2': {
       const adjustments = payload.adjustments ?? [];
       if (adjustments.length === 0 || adjustments.length > 2) {
-        return { ok: false, message: 'Выберите 1–2 пина и направление ±1 для каждого' };
+        return { ok: false, message: 'Select 1–2 pins and a ±1 direction for each' };
       }
       const colors = adjustments.map((a) => a.color);
       if (new Set(colors).size !== colors.length) {
-        return { ok: false, message: 'Нельзя выбрать один пин дважды' };
+        return { ok: false, message: 'Cannot select the same pin twice' };
       }
       const parts = [];
       for (const { color, delta } of adjustments) {
@@ -230,7 +230,7 @@ export function applyModifierEffect(state, modifierIndex, payload = {}) {
     case 'fixAdjust': {
       const { fixColor, adjustColor, delta } = payload;
       if (!fixColor) {
-        return { ok: false, message: 'Выберите пин для фиксации' };
+        return { ok: false, message: 'Select a pin to fix' };
       }
       const fixResult = applyFix(state, fixColor);
       if (!fixResult.ok) return fixResult;
@@ -242,7 +242,7 @@ export function applyModifierEffect(state, modifierIndex, payload = {}) {
       }
 
       if (!adjustColor || adjustColor === fixColor) {
-        return { ok: false, message: 'Выберите другой незафиксированный пин для ±1' };
+        return { ok: false, message: 'Select a different unresolved pin for ±1' };
       }
 
       const adjustResult = applyAdjust(state, adjustColor, delta);
@@ -252,7 +252,7 @@ export function applyModifierEffect(state, modifierIndex, payload = {}) {
     }
 
     default:
-      return { ok: false, message: 'Неизвестный эффект' };
+      return { ok: false, message: 'Unknown effect' };
   }
 
   state.usedModifiers.add(modifierIndex);
@@ -288,21 +288,21 @@ export function performRoll(state) {
   if (fixed.length > 0) {
     pushLog(state, {
       type: 'match',
-      text: `Совпадение: ${fixed.map((c) => PIN_LABELS[c]).join(', ')}`,
+      text: `Match: ${fixed.map((c) => PIN_LABELS[c]).join(', ')}`,
     });
   }
 
   if (isLockOpen(state)) {
     state.status = 'success';
     state.phase = 'done';
-    pushLog(state, { type: 'success', text: 'Замок вскрыт!' });
+    pushLog(state, { type: 'success', text: 'Lock opened!' });
   } else {
     state.phase = 'modifiers';
   }
 
   pushLog(state, {
     type: 'roll',
-    text: `Попытка ${state.attempt}: бросок ${state.lockDice.length} кубиков замка + ${state.modifierDice.length} модификаторов`,
+    text: `Attempt ${state.attempt}: rolled ${state.lockDice.length} lock dice + ${state.modifierDice.length} modifiers`,
   });
 
   return state;
@@ -312,7 +312,7 @@ export function finishModifierPhase(state) {
   if (isLockOpen(state)) {
     state.status = 'success';
     state.phase = 'done';
-    pushLog(state, { type: 'success', text: 'Замок вскрыт!' });
+    pushLog(state, { type: 'success', text: 'Lock opened!' });
   } else {
     state.failedAttempts += 1;
     state.phase = 'failed';
@@ -321,11 +321,11 @@ export function finishModifierPhase(state) {
     const noiseGained = noise - prevNoise;
     const noiseNote =
       noiseGained > 0
-        ? ` Шум +${noiseGained} (всего ${noise}).`
-        : ` До шума: ${state.preset.noiseThreshold - (state.failedAttempts % state.preset.noiseThreshold)} неудач.`;
+        ? ` Noise +${noiseGained} (total ${noise}).`
+        : ` Until noise: ${state.preset.noiseThreshold - (state.failedAttempts % state.preset.noiseThreshold)} failures left.`;
     pushLog(state, {
       type: 'fail',
-      text: `Неудача ${state.failedAttempts}.${noiseNote}`,
+      text: `Failed attempt ${state.failedAttempts}.${noiseNote}`,
     });
   }
   return state;
